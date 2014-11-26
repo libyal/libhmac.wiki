@@ -6,5 +6,5 @@ Project information:
 
 For more information see:
 * [How to build from source](https://github.com/libyal/libhmac/wiki/Building)
-* [Downloads](https://googledrive.com/host/0B3fBvzttpiiSUmg3ekttWGhmeHc/)
+* [Downloads](https://github.com/libyal/libhmac/releases)
 
