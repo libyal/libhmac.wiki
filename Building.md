@@ -13,7 +13,7 @@ Or directly packaged with different package managers:
 
 * [Using Debian package tools (DEB)](Building#using-debian-package-tools-deb)
 * [Using RedHat package tools (RPM)](Building#using-redhat-package-tools-rpm)
-* [Using Mac OS X pkgbuild](Building#using-mac-os-x-pkgbuild)
+* [Using macOS pkgbuild](Building#using-macos-pkgbuild)
 
 # Getting the source
 ## Source distribution package
@@ -47,7 +47,6 @@ To retrieve the source from the git repository make sure to install:
 * libtoolize
 * pkg-config
 
-
 To download and prepare the source for building run:
 ```
 git clone https://github.com/libyal/libhmac.git
@@ -61,14 +60,14 @@ The source from the git repository will not work without synchronizing the libra
 ### Debian/Ubuntu
 On Debian based Linux distributions such as Ubuntu install the following packages:
 ```
-sudo apt install autoconf automake autopoint libtool pkg-config
+sudo apt install git autoconf automake autopoint libtool pkg-config
 ```
 
-### Mac OS X
-On Mac OS X the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
+### macOS
+On macOS the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
 Install the following packages:
 ```
-sudo port install autoconf automake gettext libtool pkgconfig
+sudo port install git autoconf automake gettext libtool pkgconfig
 ```
 
 ### Microsoft Visual Studio
@@ -80,17 +79,15 @@ cd libhmac\
 .\autogen.ps1
 ```
 
-Check "appveyor.yml" to make sure there are additional PowerShell scripts you need to run.
-
 # Using GNU Compiler Collection (GCC)
 
 Before you build the libhmac source code using the GNU Compiler Collection (GCC) you'll need to have compilation and build tools installed.
 
 * On a Linux system make sure you have build-essential (Debian-based) or the Development Tools (RedHat-based) packages installed.
-* On a Mac OS X system make sure you have XCode (with command line tools) or MacPorts (or equivalent) installed.
+* On a macOS system make sure you have XCode (with command line tools) or MacPorts (or equivalent) installed.
 
 Also make sure to have the following dependencies including source headers installed:
-* libcrypto (part of OpenSSL) (optional but recommended)
+* libcrypto (part of OpenSSL) (optional but recommended, can be disabled by --with-openssl=no)
 
 To build the libhmac source code change into the source directory and run the following commands:
 ```
@@ -119,6 +116,24 @@ To make a static library add --enable-shared=no to configure, .e.g:
 ./configure --enable-shared=no
 ```
 
+## Static executables
+Some distributions provide separate packages for static versions of libraries. Make sure you have a static versions of:
+
+* glibc
+* libcrypto (part of OpenSSL) (optional but recommended, can be disabled by --with-openssl=no)
+
+To make static executables add --enable-static-executables=yes to configure, .e.g:
+```
+./configure --enable-static-executables=yes
+```
+
+Check if the executables can be run.
+
+Disable multi-thread support with `--enable-multi-threading-support=no` if you get an error similar to:
+```
+libcthreads_read_write_lock_grab_for_write: unable to lock read/write lock for write with error: Deadlock condition detected.
+```
+
 ## Cygwin
 If you want to use Cygwin to build libhmac make sure to have the following packages installed:
 
@@ -126,17 +141,21 @@ If you want to use Cygwin to build libhmac make sure to have the following packa
 * automake
 * binutils
 * gcc-core
-* gettext
+* gcc-g++
+* gettext-devel
 * libiconv
 * libtool
 * make
 * pkg-config
-* openssl-devel (optional but recommended)
-
+* libssl-devel (optional but recommended, can be disabled by --with-openssl=no)
 
 After following the GNU Compiler Collection (GCC) build instructions you should end up with the following DLL:
 ```
 libhmac/.libs/cyghmac-0.dll
+```
+And the following executables:
+```
+hmactools/.libs/hmacsum.exe
 ```
 
 
@@ -147,40 +166,7 @@ To be able to use the DLL on other systems than the build system you'll also nee
 
 * cygwin1.dll
 
-## Mac OS X
-### Universal binary
-With XCode you can build a Mac OS X universal binary to run on multiple architectures. The supported architectures and exact command differs per version of Mac OS X.
-
-#### Mac OS X 10.4
-E.g. on Mac OS X 10.4 to build an PPC and Intel 32-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Developer/SDKs/MacOSX10.4u.sdk -arch ppc -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Developer/SDKs/MacOSX10.4u.sdk -arch ppc -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
-#### Mac OS X 10.6
-E.g. on Mac OS X 10.6 to build an Intel 32-bit and 64-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Developer/SDKs/MacOSX10.6.sdk -arch x86_64 -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Developer/SDKs/MacOSX10.6.sdk -arch x86_64 -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
-#### Mac OS X 10.7
-E.g. on Mac OS X 10.7 to build an Intel 32-bit and 64-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.7.sdk -arch x86_64 -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.7.sdk -arch x86_64 -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
+## macOS
 ### libtoolize
 If you find that libtoolize is missing use glibtoolize instead.
 
@@ -190,7 +176,6 @@ To build libhmac on Sun Solaris make sure that /usr/ccs/bin and /usr/sfw/bin are
 # Using Minimalist GNU for Windows (MinGW)
 To compile libhmac using MinGW you'll need:
 * MinGW
-* Windows Crypto API (libadvapi32) (optional but recommended)
 
 
 To build use:
@@ -238,6 +223,11 @@ CFLAGS=-DWINVER=0x0501 ./configure --host=i386-mingw32 --enable-winapi=yes
 You should end up with the following DLL:
 ```
 libhmac/.libs/libhmac-1.dll
+```
+
+And the following executables:
+```
+hmactools/.libs/hmacsum.exe
 ```
 
 
@@ -319,10 +309,6 @@ Also see the section: Microsoft Visual Studio 2010 express and 64-bit compilatio
 Note that if you want to build libhmac from source checked out of git with Visual Studio make sure the autotools are able to make a distribution package of libhmac before trying to build it.
 You can create distribution package by running: "make dist".
 
-To compile libhmac using Microsoft Visual Studio you'll need:
-
-* Windows Crypto API (libadvapi32) (optional but recommended)
-
 
 ## Building
 Open the file:
@@ -367,14 +353,15 @@ To be able to use the DLL on other systems than the build system you'll also nee
 To build a 64-bit version of libhmac with Microsoft Visual Studio
 express you'll need at least the 2010 version.
 
-### Microsoft Visual Studio 2010
+### Microsoft Visual Studio express 2010 and later
 First make sure to enabling 64-bit compilation support on Microsoft Visual
-Studio 2010 express. Since this can be a tedious process, some relevant links:
+Studio. For Visual Studio 2010 express this can be a tedious process, some
+relevant links:
 
 * http://msdn.microsoft.com/en-us/library/vstudio/9yb4317s(v=vs.100).aspx
 * http://support.microsoft.com/kb/2519277
 
-If you have set it up correctly the following should work:
+If you have set up Visual Studio correctly the following should work:
 
 Go to:
 ```
@@ -392,24 +379,27 @@ Additionally for every project change:
 Configuration Properties -> General -> Platform Toolset
 ```
 
-Into "Windows7.1SDK"
+Into "Windows7.1SDK" or equivalent.
+
+### msvscpp-convert script
 
 If you've Python installed on your Visual Studio build machine you can try
-running [msvscpp-convert](https://github.com/libyal/libyal/wiki/msvscpp-convert)
+running [msvscpp-convert](https://github.com/libyal/vstools/wiki/msvscpp-convert-script)
 to convert the Visual Studio 2008 solution files to 2010 format and add the x64
-settings for you.
+settings for you with the option `--extend-with-x64`.
 
 ```
-msvscpp-convert.py --to 2010 msvscpp\libcstring.sln
+msvscpp-convert.py --extend-with-x64 --output-format 2010 msvscpp\libhmac.sln
 ```
 
 This will create a subdirectory named vs2010 which contains the Visual Studio
 2010 solution files.
+
 # Using Debian package tools (DEB)
 
 To build libhmac using the Debian package tools make sure you have the following packages installed:
 ```
-sudo apt-get install build-essential debhelper fakeroot autotools-dev libssl-dev
+sudo apt install build-essential debhelper fakeroot autotools-dev libssl-dev
 ```
 
 If you downloaded the source using git make sure to run ./configure at least once to generate the dpkg packaging files.
@@ -424,6 +414,7 @@ This will create the following files in the parent directory:
 ```
 libhmac_<version>-1_<arch>.deb
 libhmac-dev_<version>-1_<arch>.deb
+libhmac-tools_<version>-1_<arch>.deb
 ```
 
 To install, e.g. the library:
@@ -431,10 +422,21 @@ To install, e.g. the library:
 sudo dpkg -i libhmac_<version>-1_<arch>.deb
 ```
 
+## Troubleshooting
+
+```
+dpkg-source: error: can't build with source format '3.0 (quilt)': no upstream tarball' found at ../libhmac-<version>.orig.tar.{bz2,gz,lzma,xz}
+```
+
+This means dpkg-buildpackage cannot find the source distribution package. Make sure it is provided as:
+```
+../libhmac-<version>.orig.tar.gz
+```
+
 # Using RedHat package tools (RPM)
 To build libhmac using the RedHat package tools make sure you have the following packages installed:
 ```
-yum install rpm-build openssl-devel
+dnf install rpm-build openssl-devel
 ```
 
 To build:
@@ -447,6 +449,7 @@ This will create the following files in the rpmbuild directory:
 ```
 ~/rpmbuild/RPMS/<arch>/libhmac-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libhmac-devel-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libhmac-tools-<version>-1.<arch>.rpm
 ~/rpmbuild/SRPMS/libhmac-<version>-1.src.rpm
 ```
 
@@ -455,16 +458,18 @@ To install, e.g. the library:
 sudo rpm -ivh libhmac-<version>-1.<arch>.rpm
 ```
 
-# Using Mac OS X pkgbuild
-pkgbuild can be used to create a Mac OS X package.
+# Using macOS pkgbuild
+pkgbuild can be used to create a macOS package.
 
 The following instructions show how to build libhmac.pkg and libhmac.dmg from the command line.
 
 First build libhmac:
 ```
-./configure --prefix=/usr
+./configure --prefix=/usr/local
 make
 ```
+
+For System Integrity Protection "/usr/local" is used instead of "/usr".
 
 Next install the build files using DESTDIR
 ```
@@ -490,7 +495,7 @@ $PWD/tmp/
 If you are planning to distribute libhmac.pkg make sure it contains a copy of LGPL license:
 ```
 mkdir -p $PWD/tmp/usr/share/doc/libhmac
-cp AUTHORS COPYING NEWS README $PWD/tmp/usr/share/doc/libhmac
+cp AUTHORS COPYING COPYING.LESSER NEWS README $PWD/tmp/usr/share/doc/libhmac
 ```
 
 To create the package (directory):

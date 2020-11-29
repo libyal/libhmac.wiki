@@ -54,3 +54,28 @@ The procedure entry point DecodePointer could not be located in the dynamic link
 
 You are likely trying to run an executable created by Visual Studio 2010 or later on a version of Windows that is no longer supported. 
 
+## Crashes
+These are errors when running one of the hmactools.
+
+If you want to report one of these please include the back trace.
+
+### GNU Compiler Collection (GCC)
+Compile libhmac with debug symbols:
+```
+CPPCFLAGS=-g ./configure --enable-shared=no
+make
+```
+
+Run the crashing tool with a debugger, e.g.:
+```
+gdb --ex r --args 
+```
+
+Generate a back trace:
+```
+bt
+```
+
+### Microsoft Visual Studio
+Build the executables using the VSDebug configuration and run the command via the Visual Studio debugger.
+
